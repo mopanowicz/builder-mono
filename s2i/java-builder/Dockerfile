@@ -2,15 +2,17 @@ FROM localhost/base-builder:dev
 
 LABEL io.k8s.description="S2I builder image for Java (Maven/Gradle)"
 
-ENV GRADLE_VERSION=9.8.2 \
-    MAVEN_VERSION=3.10.3 \
-    JAVA_HOME=/usr/lib/jvm/java-25-openjdk \
-    PATH="/opt/maven/bin:/opt/gradle/bin:${JAVA_HOME}/bin:${PATH}"
+ENV JAVA_VERSION=25 \
+    GRADLE_VERSION=9.8.2 \
+    MAVEN_VERSION=3.10.3
+
+ENV JAVA_HOME=/usr/lib/jvm/java-${JAVA_VERSION}-openjdk
+ENV PATH="/opt/maven/bin:/opt/gradle/bin:${JAVA_HOME}/bin:${PATH}"
 
 COPY --chown=1001:0 ./s2i/bin/ /usr/libexec/s2i
 
 RUN microdnf install -y \
-        java-25-openjdk-devel && \
+        java-${JAVA_VERSION}-openjdk-devel && \
     microdnf clean all && \
     mkdir -p /opt/maven && \
     curl -fsSL "https://downloads.apache.org/maven/maven-3/${MAVEN_VERSION}/binaries/apache-maven-${MAVEN_VERSION}-bin.tar.gz" -o /tmp/maven.tar.gz && \

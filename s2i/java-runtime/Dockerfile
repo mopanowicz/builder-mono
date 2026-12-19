@@ -5,15 +5,17 @@ LABEL io.k8s.description="S2I runtime image for Java (JRE only)" \
       maintainer="platform-team"
 
 ENV HOME=/opt/app-root \
-    JAVA_HOME=/usr/lib/jvm/java-25-openjdk \
-    PATH="${JAVA_HOME}/bin:${PATH}"
+    JAVA_VERSION=25
+
+ENV JAVA_HOME=/usr/lib/jvm/java-${JAVA_VERSION}-openjdk
+ENV PATH="${JAVA_HOME}/bin:${PATH}"
 
 COPY ./s2i/bin/ /usr/libexec/s2i
 
 RUN microdnf update -y && \
     microdnf install -y \
         ca-certificates \
-        java-25-openjdk-headless && \
+        java-${JAVA_VERSION}-openjdk-headless && \
     microdnf clean all && \
     mkdir -p /opt/app-root/src && \
     chmod +x /usr/libexec/s2i/* && \
