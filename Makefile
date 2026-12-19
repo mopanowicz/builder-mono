@@ -17,6 +17,7 @@ build: build-base build-java build-nodejs build-golang
 
 build-base:
 	$(CONTAINER_ENGINE) build -t localhost/base-builder:dev -f s2i/base-builder/Dockerfile s2i/base-builder/
+	$(CONTAINER_ENGINE) build -t localhost/base-runtime:dev -f s2i/base-runtime/Dockerfile s2i/base-runtime/
 
 build-java: build-base
 	$(CONTAINER_ENGINE) build -t localhost/java-builder:dev -f s2i/java-builder/Dockerfile s2i/java-builder/

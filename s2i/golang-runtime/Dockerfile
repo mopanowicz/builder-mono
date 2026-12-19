@@ -1,23 +1,10 @@
-FROM rockylinux:9-minimal
+FROM localhost/base-runtime:dev
 
-LABEL io.k8s.description="S2I runtime image for Go (compiled binary only, no toolchain)" \
-      io.openshift.s2i.scripts-url="image:///usr/libexec/s2i" \
-      maintainer="platform-team"
+LABEL io.k8s.description="S2I runtime image for Go (compiled binary only, no toolchain)"
 
-ENV HOME=/opt/app-root
+COPY --chown=1001:0 ./s2i/bin/ /usr/libexec/s2i
 
-COPY ./s2i/bin/ /usr/libexec/s2i
-
-# ca-certificates: needed by Go binaries making outbound TLS connections
-RUN microdnf update -y --nodocs --setopt=install_weak_deps=0 && \
-    microdnf install -y --nodocs --setopt=install_weak_deps=0 ca-certificates && \
-    microdnf clean all && \
-    mkdir -p /opt/app-root/src && \
-    chmod +x /usr/libexec/s2i/* && \
-    chown -R 1001:0 /opt/app-root /usr/libexec/s2i && \
-    chmod -R g=u /opt/app-root
+RUN chmod +x /usr/libexec/s2i/*
 
 USER 1001
-WORKDIR /opt/app-root/src
 EXPOSE 8080
-CMD ["/usr/libexec/s2i/run"]

@@ -7,7 +7,7 @@ A reusable Source-to-Image (S2I) builder and runtime image foundation built on R
 This repository separates build-time and runtime responsibilities into paired S2I images:
 
 - **Builders** (`base-builder` -> `java-builder`, `nodejs-builder`, `golang-builder`) install dependencies and compile or package application source code from `/tmp/src` into `/opt/app-root/src`.
-- **Runtimes** (`java-runtime`, `nodejs-runtime`, `golang-runtime`) contain only the minimal runtime environment needed to execute the built artifact — with no build tools, package managers, or compilers.
+- **Runtimes** (`base-runtime` -> `java-runtime`, `nodejs-runtime`, `golang-runtime`) contain only the minimal runtime environment needed to execute the built artifact — with no build tools, package managers, or compilers.
 - **Security**: All builder and runtime containers run as non-root user `1001`.
 - **Supported workflows**:
   - **Java**: Maven and Gradle (Spring Boot and Quarkus), using Rocky OpenJDK 25.
@@ -22,6 +22,7 @@ Tool versions are defined in each image's `Dockerfile`. Image conventions and co
 .
 ├── s2i/
 │   ├── base-builder/         # Common builder base image (OS updates, common packages, S2I dirs)
+│   ├── base-runtime/         # Common runtime base image (OS updates, ca-certificates, user 1001, S2I dirs)
 │   ├── java-builder/         # Java build image; compiles Maven/Gradle apps
 │   ├── java-runtime/         # Java runtime image; JRE only
 │   ├── nodejs-builder/       # Node.js build image; installs/builds app
@@ -48,8 +49,8 @@ Commands use `podman` if available and fall back to `docker`.
 | Target | Description |
 | --- | --- |
 | `make build` | Build all builder and runtime images. |
-| `make build-base` | Build the common `base-builder` image. |
-| `make build-java` / `make build-nodejs` / `make build-golang` | Build images for one language (including `base-builder`). |
+| `make build-base` | Build the common `base-builder` and `base-runtime` images. |
+| `make build-java` / `make build-nodejs` / `make build-golang` | Build images for one language (including base images). |
 | `make test` | Run all S2I end-to-end tests. |
 | `make test-java` / `make test-nodejs` / `make test-golang` | Test all examples for one language. |
 | `make test-<app>` | Test one example (e.g., `make test-spring-boot-maven`, `make test-nodejs-pnpm`, `make test-golang-make`). |
