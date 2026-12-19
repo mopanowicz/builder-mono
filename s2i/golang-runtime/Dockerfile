@@ -1,6 +1,7 @@
 FROM localhost/base-runtime:dev
 
-LABEL io.k8s.description="S2I runtime image for Go (compiled binary only, no toolchain)"
+LABEL io.k8s.description="S2I runtime image for Go (compiled binary only, no toolchain)" \
+      io.builder-mono.runtime.id="golang"
 
 COPY --chown=1001:0 ./s2i/bin/ /usr/libexec/s2i
 

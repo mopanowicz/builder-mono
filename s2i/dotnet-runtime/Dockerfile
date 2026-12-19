@@ -1,10 +1,11 @@
 FROM localhost/base-runtime:dev
 
-LABEL io.k8s.description="S2I runtime image for .NET (ASP.NET Core 10.0 LTS runtime only, no SDK)"
-
 ENV DOTNET_VERSION=10.0 \
     DOTNET_RUNNING_IN_CONTAINER=true \
     ASPNETCORE_HTTP_PORTS=8080
+
+LABEL io.k8s.description="S2I runtime image for .NET (ASP.NET Core 10.0 LTS runtime only, no SDK)" \
+      io.builder-mono.runtime.id="dotnet-${DOTNET_VERSION}"
 
 COPY --chown=1001:0 ./s2i/bin/ /usr/libexec/s2i
 

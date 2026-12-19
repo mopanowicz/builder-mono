@@ -42,6 +42,8 @@ Tool versions are defined in each image's `Dockerfile`. Image conventions and co
 │   ├── golang-{build,make}/
 │   ├── dotnet-aspnet/
 │   └── python-flask/
+├── scripts/
+│   └── rebase.py             # OCI runtime-image rebase prototype (swaps base layers without rebuild)
 ├── Makefile
 ├── AGENTS.md
 ├── README.md
@@ -62,6 +64,7 @@ Commands use `podman` if available and fall back to `docker`.
 | `make test` | Run all S2I end-to-end tests. |
 | `make test-java` / `make test-nodejs` / `make test-golang` / `make test-dotnet` / `make test-python` | Test all examples for one language. |
 | `make test-<app>` | Test one example (e.g., `make test-spring-boot-maven`, `make test-nodejs-pnpm`, `make test-golang-make`, `make test-dotnet-aspnet`, `make test-python-flask`). |
+| `make test-rebase` | Verify OCI runtime-image rebasing and ABI mismatch protection via `scripts/rebase.py`. |
 | `make clean` | Remove test images. |
 
 List all targets in the `Makefile`:

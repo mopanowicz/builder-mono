@@ -1,10 +1,11 @@
 FROM localhost/base-runtime:dev
 
-LABEL io.k8s.description="S2I runtime image for Java (JRE only)"
-
 ENV JAVA_VERSION=25
 ENV JAVA_HOME=/usr/lib/jvm/java-${JAVA_VERSION}-openjdk
 ENV PATH="${JAVA_HOME}/bin:${PATH}"
+
+LABEL io.k8s.description="S2I runtime image for Java (JRE only)" \
+      io.builder-mono.runtime.id="java-${JAVA_VERSION}"
 
 COPY --chown=1001:0 ./s2i/bin/ /usr/libexec/s2i
 

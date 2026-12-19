@@ -1,13 +1,14 @@
 FROM localhost/base-runtime:dev
 
-LABEL io.k8s.description="S2I runtime image for Python (3.14 runtime only, no pip or compiler)"
-
 ENV PYTHON_VERSION=3.14 \
     VENV_DIR=/opt/app-root/venv \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PORT=8080 \
     PATH="/opt/app-root/venv/bin:/usr/local/bin:${PATH}"
+
+LABEL io.k8s.description="S2I runtime image for Python (3.14 runtime only, no pip or compiler)" \
+      io.builder-mono.runtime.id="python-${PYTHON_VERSION}"
 
 COPY --chown=1001:0 ./s2i/bin/ /usr/libexec/s2i
 

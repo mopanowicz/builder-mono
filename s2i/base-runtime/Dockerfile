@@ -2,6 +2,8 @@ FROM rockylinux:9-minimal
 
 LABEL io.k8s.description="Common S2I base runtime image" \
       io.openshift.s2i.scripts-url="image:///usr/libexec/s2i" \
+      io.builder-mono.runtime.os="rockylinux-9" \
+      io.builder-mono.runtime.rebaseable="true" \
       maintainer="platform-team"
 
 ENV HOME=/opt/app-root

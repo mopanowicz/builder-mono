@@ -1,6 +1,7 @@
 FROM localhost/base-runtime:dev
 
-LABEL io.k8s.description="S2I runtime image for Node.js (node + prod deps)"
+LABEL io.k8s.description="S2I runtime image for Node.js (node + prod deps)" \
+      io.builder-mono.runtime.id="nodejs-24"
 
 ENV NODE_VERSION=24.22.2 \
     NODE_ENV=production \
