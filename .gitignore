@@ -4,6 +4,7 @@ target/
 dist/
 build/
 .gradle/
+obj/
 
 # Generated S2I files
 Dockerfile.gen

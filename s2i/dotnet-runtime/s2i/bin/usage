@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cat <<EOF
+This is the dotnet-runtime S2I image (ASP.NET Core 10.0 LTS runtime, no SDK).
+It runs the published .NET assembly discovered via /opt/app-root/src/*.runtimeconfig.json (override with APP_DLL).
+EOF

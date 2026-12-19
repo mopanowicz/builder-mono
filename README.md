@@ -1,18 +1,19 @@
 # builder-mono
 
-A reusable Source-to-Image (S2I) builder and runtime image foundation built on Rocky Linux 9 minimal for **Java**, **Node.js**, and **Go** applications.
+A reusable Source-to-Image (S2I) builder and runtime image foundation built on Rocky Linux 9 minimal for **Java**, **Node.js**, **Go**, and **.NET** applications.
 
 ## Overview
 
 This repository separates build-time and runtime responsibilities into paired S2I images:
 
-- **Builders** (`base-builder` -> `java-builder`, `nodejs-builder`, `golang-builder`) install dependencies and compile or package application source code from `/tmp/src` into `/opt/app-root/src`.
-- **Runtimes** (`base-runtime` -> `java-runtime`, `nodejs-runtime`, `golang-runtime`) contain only the minimal runtime environment needed to execute the built artifact — with no build tools, package managers, or compilers.
+- **Builders** (`base-builder` -> `java-builder`, `nodejs-builder`, `golang-builder`, `dotnet-builder`) install dependencies and compile or package application source code from `/tmp/src` into `/opt/app-root/src`.
+- **Runtimes** (`base-runtime` -> `java-runtime`, `nodejs-runtime`, `golang-runtime`, `dotnet-runtime`) contain only the minimal runtime environment needed to execute the built artifact — with no build tools, package managers, or compilers.
 - **Security**: All builder and runtime containers run as non-root user `1001`.
 - **Supported workflows**:
   - **Java**: Maven and Gradle (Spring Boot and Quarkus), using Rocky OpenJDK 25.
   - **Node.js**: Lockfile-driven npm, Yarn (Classic/Berry), and pnpm.
   - **Go**: Static binaries built via `go build` or `Makefile`.
+  - **.NET**: ASP.NET Core / .NET 10 LTS applications built with Rocky's .NET SDK and executed on the ASP.NET Core runtime.
 
 Tool versions are defined in each image's `Dockerfile`. Image conventions and contributor guidelines live in [AGENTS.md](./AGENTS.md).
 
@@ -28,12 +29,15 @@ Tool versions are defined in each image's `Dockerfile`. Image conventions and co
 │   ├── nodejs-builder/       # Node.js build image; installs/builds app
 │   ├── nodejs-runtime/       # Node.js runtime image; no package managers
 │   ├── golang-builder/       # Go build image; compiles a static binary (go build / make)
-│   └── golang-runtime/       # Go runtime image; binary only, no Go toolchain
+│   ├── golang-runtime/       # Go runtime image; binary only, no Go toolchain
+│   ├── dotnet-builder/       # .NET build image; restores/tests/publishes .NET 10 LTS apps
+│   └── dotnet-runtime/       # .NET runtime image; ASP.NET Core 10 LTS runtime only, no SDK
 ├── s2i-tests/
 │   ├── spring-boot-{maven,gradle}/
 │   ├── quarkus-{maven,gradle}/
 │   ├── nodejs-{npm,yarn,pnpm}/
-│   └── golang-{build,make}/
+│   ├── golang-{build,make}/
+│   └── dotnet-aspnet/
 ├── Makefile
 ├── AGENTS.md
 ├── README.md
@@ -50,10 +54,10 @@ Commands use `podman` if available and fall back to `docker`.
 | --- | --- |
 | `make build` | Build all builder and runtime images. |
 | `make build-base` | Build the common `base-builder` and `base-runtime` images. |
-| `make build-java` / `make build-nodejs` / `make build-golang` | Build images for one language (including base images). |
+| `make build-java` / `make build-nodejs` / `make build-golang` / `make build-dotnet` | Build images for one language (including base images). |
 | `make test` | Run all S2I end-to-end tests. |
-| `make test-java` / `make test-nodejs` / `make test-golang` | Test all examples for one language. |
-| `make test-<app>` | Test one example (e.g., `make test-spring-boot-maven`, `make test-nodejs-pnpm`, `make test-golang-make`). |
+| `make test-java` / `make test-nodejs` / `make test-golang` / `make test-dotnet` | Test all examples for one language. |
+| `make test-<app>` | Test one example (e.g., `make test-spring-boot-maven`, `make test-nodejs-pnpm`, `make test-golang-make`, `make test-dotnet-aspnet`). |
 | `make clean` | Remove test images. |
 
 List all targets in the `Makefile`:

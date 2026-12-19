@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DEPLOY_DIR="${DEPLOY_DIR:-/opt/app-root/src}"
+APP_DLL="${APP_DLL:-}"
+
+if [[ -z "${APP_DLL}" ]]; then
+    RUNTIME_CONFIG=$(find "${DEPLOY_DIR}" -maxdepth 1 -type f -name "*.runtimeconfig.json" | sort | head -n 1)
+    if [[ -n "${RUNTIME_CONFIG}" ]]; then
+        APP_DLL="${RUNTIME_CONFIG%.runtimeconfig.json}.dll"
+    fi
+fi
+
+if [[ -z "${APP_DLL}" || ! -f "${APP_DLL}" ]]; then
+    echo "ERROR: No runnable .NET assembly found in ${DEPLOY_DIR} (run assemble first or set APP_DLL)" >&2
+    exit 1
+fi
+
+echo "---> Starting .NET application (${APP_DLL})..."
+exec dotnet "${APP_DLL}" "$@"

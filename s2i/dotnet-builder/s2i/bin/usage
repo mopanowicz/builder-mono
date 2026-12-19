@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cat <<EOF
+This is the dotnet-builder S2I image (.NET 10.0 LTS SDK).
+It restores and publishes a .NET project from /tmp/src into /opt/app-root/src:
+  - Auto-detects the application .csproj/.fsproj (override with DOTNET_STARTUP_PROJECT)
+  - Uses --locked-mode automatically when packages.lock.json is present
+  - Set RUN_TESTS=true to run 'dotnet test' before publishing
+  - Set DOTNET_CONFIGURATION (default: Release) or DOTNET_PUBLISH_ARGS to customize publish
+To use it, install S2I: https://github.com/openshift/source-to-image
+EOF

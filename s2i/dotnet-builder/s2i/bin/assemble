@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SRC_DIR="/tmp/src"
+DEPLOY_DIR="${DEPLOY_DIR:-/opt/app-root/src}"
+DOTNET_CONFIGURATION="${DOTNET_CONFIGURATION:-Release}"
+DOTNET_STARTUP_PROJECT="${DOTNET_STARTUP_PROJECT:-}"
+DOTNET_PUBLISH_ARGS="${DOTNET_PUBLISH_ARGS:-}"
+RUN_TESTS="${RUN_TESTS:-false}"
+
+cd "${SRC_DIR}"
+
+echo "---> Using .NET SDK $(dotnet --version)"
+
+is_test_project() {
+    grep -Eqi 'Microsoft\.NET\.Test\.Sdk|<IsTestProject>[[:space:]]*true[[:space:]]*</IsTestProject>' "$1"
+}
+
+# --- Detect solution (optional)
+SOLUTION=""
+mapfile -t SOLUTIONS < <(find . -maxdepth 2 -type f \( -name "*.sln" -o -name "*.slnx" \) ! -path '*/bin/*' ! -path '*/obj/*' | sort)
+if [[ ${#SOLUTIONS[@]} -eq 1 ]]; then
+    SOLUTION="${SOLUTIONS[0]}"
+fi
+
+# --- Detect startup project to publish
+PROJECT="${DOTNET_STARTUP_PROJECT}"
+if [[ -n "${PROJECT}" ]]; then
+    if [[ ! -f "${PROJECT}" ]]; then
+        echo "ERROR: DOTNET_STARTUP_PROJECT '${PROJECT}' not found in ${SRC_DIR}" >&2
+        exit 1
+    fi
+else
+    mapfile -t ALL_PROJECTS < <(find . -maxdepth 4 -type f \( -name "*.csproj" -o -name "*.fsproj" \) ! -path '*/bin/*' ! -path '*/obj/*' | sort)
+    if [[ ${#ALL_PROJECTS[@]} -eq 0 ]]; then
+        echo "ERROR: No .csproj or .fsproj file found in ${SRC_DIR}" >&2
+        exit 1
+    fi
+
+    APP_PROJECTS=()
+    for proj in "${ALL_PROJECTS[@]}"; do
+        if ! is_test_project "${proj}"; then
+            APP_PROJECTS+=("${proj}")
+        fi
+    done
+
+    if [[ ${#APP_PROJECTS[@]} -eq 1 ]]; then
+        PROJECT="${APP_PROJECTS[0]}"
+    elif [[ ${#APP_PROJECTS[@]} -eq 0 ]]; then
+        echo "ERROR: Only test projects found in ${SRC_DIR} (set DOTNET_STARTUP_PROJECT)" >&2
+        exit 1
+    else
+        echo "ERROR: Multiple application projects found (${APP_PROJECTS[*]}) - set DOTNET_STARTUP_PROJECT" >&2
+        exit 1
+    fi
+fi
+
+# --- Determine restore target (solution if running tests or single solution present, otherwise project)
+RESTORE_TARGET="${PROJECT}"
+if [[ -n "${SOLUTION}" ]]; then
+    RESTORE_TARGET="${SOLUTION}"
+fi
+
+RESTORE_ARGS=()
+if [[ -f "packages.lock.json" ]] || [[ -f "$(dirname "${PROJECT}")/packages.lock.json" ]]; then
+    echo "---> Lockfile detected (packages.lock.json), enabling --locked-mode"
+    RESTORE_ARGS+=(--locked-mode)
+fi
+
+echo "---> Restoring dependencies (${RESTORE_TARGET})"
+dotnet restore "${RESTORE_TARGET}" "${RESTORE_ARGS[@]}"
+
+# --- Optional unit tests
+if [[ "${RUN_TESTS}" == "true" ]]; then
+    if [[ -n "${SOLUTION}" ]]; then
+        echo "---> Running tests (${SOLUTION})"
+        dotnet test "${SOLUTION}" --configuration "${DOTNET_CONFIGURATION}" --no-restore
+    else
+        mapfile -t TEST_PROJECTS < <(find . -maxdepth 4 -type f \( -name "*.csproj" -o -name "*.fsproj" \) ! -path '*/bin/*' ! -path '*/obj/*' | sort)
+        RAN_TESTS=false
+        for proj in "${TEST_PROJECTS[@]}"; do
+            if is_test_project "${proj}"; then
+                echo "---> Running tests (${proj})"
+                dotnet test "${proj}" --configuration "${DOTNET_CONFIGURATION}" --no-restore
+                RAN_TESTS=true
+            fi
+        done
+        if [[ "${RAN_TESTS}" == "false" ]]; then
+            echo "---> No test project found, skipping tests"
+        fi
+    fi
+fi
+
+# --- Publish runnable output into DEPLOY_DIR
+mkdir -p "${DEPLOY_DIR}"
+echo "---> Publishing ${PROJECT} (${DOTNET_CONFIGURATION}) to ${DEPLOY_DIR}"
+# shellcheck disable=SC2086
+dotnet publish "${PROJECT}" \
+    --configuration "${DOTNET_CONFIGURATION}" \
+    --no-restore \
+    --output "${DEPLOY_DIR}" \
+    ${DOTNET_PUBLISH_ARGS}
+
+if ! find "${DEPLOY_DIR}" -maxdepth 1 -type f -name "*.runtimeconfig.json" | grep -q .; then
+    echo "ERROR: No *.runtimeconfig.json found in ${DEPLOY_DIR} after publish" >&2
+    exit 1
+fi
+
+echo "---> Build complete: ${DEPLOY_DIR}"
