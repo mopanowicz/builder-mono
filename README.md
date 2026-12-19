@@ -14,7 +14,7 @@ This repository separates build-time and runtime responsibilities into paired S2
   - **Node.js**: Lockfile-driven npm, Yarn (Classic/Berry), and pnpm.
   - **Go**: Static binaries built via `go build` or `Makefile`.
   - **.NET**: ASP.NET Core / .NET 10 LTS applications built with Rocky's .NET SDK and executed on the ASP.NET Core runtime.
-  - **Python**: Python 3.14 applications built into an isolated virtualenv (`/opt/app-root/venv`, without `pip`) and executed with Gunicorn, Uvicorn, or plain `python`.
+  - **Python**: Python 3.14 applications (`pip` or `uv`) built into an isolated virtualenv (`/opt/app-root/venv`, without `pip`/`uv`) and executed with Gunicorn, Uvicorn, or plain `python`.
 
 Tool versions are defined in each image's `Dockerfile`. Image conventions and contributor guidelines live in [AGENTS.md](./AGENTS.md).
 
@@ -33,15 +33,15 @@ Tool versions are defined in each image's `Dockerfile`. Image conventions and co
 │   ├── golang-runtime/       # Go runtime image; binary only, no Go toolchain
 │   ├── dotnet-builder/       # .NET build image; restores/tests/publishes .NET 10 LTS apps
 │   ├── dotnet-runtime/       # .NET runtime image; ASP.NET Core 10 LTS runtime only, no SDK
-│   ├── python-builder/       # Python 3.14 build image; builds venv from requirements.txt / pyproject.toml
-│   └── python-runtime/       # Python 3.14 runtime image; interpreter only, no pip or compilers
+│   ├── python-builder/       # Python 3.14 build image; builds venv via uv (uv.lock) or pip
+│   └── python-runtime/       # Python 3.14 runtime image; interpreter only, no pip, uv, or compilers
 ├── s2i-tests/
 │   ├── spring-boot-{maven,gradle}/
 │   ├── quarkus-{maven,gradle}/
 │   ├── nodejs-{npm,yarn,pnpm}/
 │   ├── golang-{build,make}/
 │   ├── dotnet-aspnet/
-│   └── python-flask/
+│   └── python-flask{,-uv}/
 ├── scripts/
 │   └── rebase.py             # OCI runtime-image rebase prototype (swaps base layers without rebuild)
 ├── Makefile

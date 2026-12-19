@@ -3,7 +3,7 @@ JAVA_TEST_APPS   := spring-boot-maven spring-boot-gradle quarkus-maven quarkus-g
 NODEJS_TEST_APPS := nodejs-npm nodejs-yarn nodejs-pnpm
 GOLANG_TEST_APPS := golang-build golang-make
 DOTNET_TEST_APPS := dotnet-aspnet
-PYTHON_TEST_APPS := python-flask
+PYTHON_TEST_APPS := python-flask python-flask-uv
 
 # Each test app may define S2I_TEST_HEALTH_PATH_<app> in this file.
 -include $(wildcard s2i-tests/*/test-config.mk)
@@ -92,7 +92,7 @@ $(DOTNET_TESTS): test-%: build-dotnet
 	$(call S2I_TEST,$*,8080,$(or $(S2I_TEST_HEALTH_PATH_$*),/health),msbuild nuget csc gcc g++ cc make git)
 
 $(PYTHON_TESTS): test-%: build-python
-	$(call S2I_TEST,$*,8080,$(or $(S2I_TEST_HEALTH_PATH_$*),/health),pip pip3 pip3.14 gcc g++ cc make git)
+	$(call S2I_TEST,$*,8080,$(or $(S2I_TEST_HEALTH_PATH_$*),/health),pip pip3 pip3.14 uv uvx pytest gcc g++ cc make git)
 
 test-java: $(JAVA_TESTS)
 

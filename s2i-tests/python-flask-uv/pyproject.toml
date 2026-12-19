@@ -1,0 +1,17 @@
+[project]
+name = "python-flask-uv"
+version = "1.0.0"
+description = "Minimal Python 3.14 Flask + Gunicorn test app managed with uv"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "flask>=3.1,<4",
+    "gunicorn>=23,<26",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8,<10",
+]
+
+[tool.uv]
+package = false

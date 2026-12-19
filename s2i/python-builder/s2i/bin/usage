@@ -2,9 +2,12 @@
 set -euo pipefail
 
 cat <<EOF
-This is the python-builder S2I image (Python 3.14).
-It creates a virtualenv at /opt/app-root/venv (without pip), installs dependencies from
-requirements.txt or pyproject.toml, and copies application sources into /opt/app-root/src.
-Set RUN_TESTS=true to run pytest (if installed) or unittest before copying artifacts.
+This is the python-builder S2I image (Python 3.14, pip / uv).
+It builds an isolated virtualenv at /opt/app-root/venv (without pip) and copies application
+sources into /opt/app-root/src:
+  - uv.lock + pyproject.toml: runs 'uv sync --frozen --no-dev --no-editable' (using system Python)
+  - requirements.txt / pyproject.toml: installs with builder's 'pip --python'
+Set RUN_TESTS=true to run pytest (if installed) or unittest before copying artifacts
+(for uv projects, dev dependencies are installed for tests and pruned afterwards).
 To use it, install S2I: https://github.com/openshift/source-to-image
 EOF
