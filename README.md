@@ -1,42 +1,24 @@
 # builder-mono
 
-A reusable Source-to-Image (S2I) image foundation for Java, Node.js, and Go applications.
+A reusable Source-to-Image (S2I) builder and runtime image foundation built on Rocky Linux 9 minimal for **Java**, **Node.js**, and **Go** applications.
 
-This repository provides a small, opinionated set of builder and runtime images built on Rocky Linux 9 minimal, designed to:
-- separate build-time dependencies from runtime dependencies,
-- produce minimal runtime containers,
-- enforce non-root execution,
-- and validate application health with automated checks.
+## Overview
 
-The project is intentionally minimal and reusable: it targets common patterns for Java (Maven/Gradle), Node.js (npm/yarn/pnpm), and Go (`go build`/Makefile), while keeping the final runtime images free from build tooling.
+This repository separates build-time and runtime responsibilities into paired S2I images:
 
-## Why this project exists
+- **Builders** (`base-builder` -> `java-builder`, `nodejs-builder`, `golang-builder`) install dependencies and compile or package application source code from `/tmp/src` into `/opt/app-root/src`.
+- **Runtimes** (`java-runtime`, `nodejs-runtime`, `golang-runtime`) contain only the minimal runtime environment needed to execute the built artifact — with no build tools, package managers, or compilers.
+- **Security**: All builder and runtime containers run as non-root user `1001`.
+- **Supported workflows**:
+  - **Java**: Maven and Gradle (Spring Boot and Quarkus), using Rocky OpenJDK 25.
+  - **Node.js**: Lockfile-driven npm, Yarn (Classic/Berry), and pnpm.
+  - **Go**: Static binaries built via `go build` or `Makefile`.
 
-Modern containerized application workflows often need to:
-- build dependencies in a dedicated builder stage,
-- copy only the compiled or packaged result into a lean runtime image,
-- run as a non-root user for better security,
-- and verify the app can start cleanly and serve health checks.
-
-This repository provides a foundation for exactly that workflow, with reusable S2I scripts and validation apps that exercise the pattern end-to-end.
-
-## Design principles
-
-This project follows the conventions described in [AGENTS.md](./AGENTS.md):
-
-- Builder images are responsible for installation and build steps.
-- Runtime images are responsible only for execution.
-- `base-builder` and all runtime images use the `rockylinux:9-minimal` base; all language builder images (`java-builder`, `nodejs-builder`, `golang-builder`) extend `localhost/base-builder:dev`, which centralizes OS updates, common packages (`ca-certificates`, `curl`, `git`, `gzip`, `tar`, `unzip`, `xz`), common S2I labels/defaults (`WORKDIR /tmp/src`, `CMD ["/usr/libexec/s2i/usage"]`), and directory ownership/permissions (`/opt/app-root/src`, `/tmp/src`, `/usr/libexec/s2i` owned by `1001:0` with `g=u`). Java images use Rocky OpenJDK 25; the builder installs Maven (`3.10.0`) under `/opt/maven` and Gradle (`9.8.2`) under `/opt/gradle`. Node.js images install Node.js (`24.22.2`) from the official Linux x64 binary distribution under `/usr/local` (with `corepack` installed and enabled in the builder to provide `yarn` and `pnpm`), while Go builder images use Rocky's `golang` package.
-- Build tools such as Maven, Gradle, npm, yarn, pnpm, the Go toolchain, gcc, g++, and make are not shipped in runtime images.
-- Applications run as non-root user `1001`.
-- Java projects prefer local wrappers (`./mvnw`, `./gradlew`) when present, falling back to the builder's installed Maven/Gradle (in `s2i-tests/`, wrapper scripts are disabled as `mvnw.off` / `gradlew.off` so tests verify the system-installed tools).
-- Node.js projects require exactly one package manager lockfile (`package-lock.json` / `npm-shrinkwrap.json`, `yarn.lock`, or `pnpm-lock.yaml`).
-- Go projects are compiled into a static binary, using `make build` when a `Makefile` is present and `go build` otherwise. The Go test applications support HTTP on port `8080` and optional HTTPS on port `8443` via PKCS#12 keystores (`KEYSTORE_P12` and `KEYSTORE_PASSWORD`).
-- The runtime image starts an app without build tooling and with a lean production environment.
+Tool versions are defined in each image's `Dockerfile`. Image conventions and contributor guidelines live in [AGENTS.md](./AGENTS.md).
 
 ## Repository layout
 
-```
+```text
 .
 ├── s2i/
 │   ├── base-builder/         # Common builder base image (OS updates, common packages, S2I dirs)
@@ -57,21 +39,11 @@ This project follows the conventions described in [AGENTS.md](./AGENTS.md):
 └── .gitignore
 ```
 
-Each S2I test app can configure its HTTP health-check path in
-`s2i-tests/<app>/test-config.mk` by defining `S2I_TEST_HEALTH_PATH_<app>`.
-If no value is configured, the test uses `/health`.
-
-Generated local build output such as `target/`, `build/`, `.gradle/`, and `node_modules/` is intentionally excluded from version control and should not be committed.
+Each test app in `s2i-tests/<app>/` can override its HTTP health-check path by defining `S2I_TEST_HEALTH_PATH_<app>` in `s2i-tests/<app>/test-config.mk` (default: `/health`).
 
 ## Command cheat sheet
 
-GNU Make does not include a built-in option to list targets. To print target names from this Makefile, run:
-
-```bash
-make -qp | awk -F: '/^[a-zA-Z0-9][^$#[:space:]]*:/ { print $1 }' | sort -u
-```
-
-Common targets:
+Commands use `podman` if available and fall back to `docker`.
 
 | Target | Description |
 | --- | --- |
@@ -80,5 +52,17 @@ Common targets:
 | `make build-java` / `make build-nodejs` / `make build-golang` | Build images for one language (including `base-builder`). |
 | `make test` | Run all S2I end-to-end tests. |
 | `make test-java` / `make test-nodejs` / `make test-golang` | Test all examples for one language. |
-| `make test-<app>` | Test one example, such as `make test-nodejs-pnpm`. |
+| `make test-<app>` | Test one example (e.g., `make test-spring-boot-maven`, `make test-nodejs-pnpm`, `make test-golang-make`). |
 | `make clean` | Remove generated test files and test images. |
+
+List all targets in the `Makefile`:
+
+```bash
+make -qp | awk -F: '/^[a-zA-Z0-9][^$#[:space:]]*:/ { print $1 }' | sort -u
+```
+
+Scan a built runtime image for CVEs:
+
+```bash
+trivy image localhost/java-runtime:dev
+```
