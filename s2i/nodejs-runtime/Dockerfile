@@ -4,6 +4,7 @@ LABEL io.k8s.description="S2I runtime image for Node.js (node + prod deps)"
 
 ENV NODE_VERSION=24.22.2 \
     NODE_ENV=production \
+    PORT=8080 \
     PATH="/usr/local/bin:${PATH}"
 
 COPY --chown=1001:0 ./s2i/bin/ /usr/libexec/s2i
@@ -23,4 +24,4 @@ RUN microdnf install -y --nodocs --setopt=install_weak_deps=0 \
     chmod +x /usr/libexec/s2i/*
 
 USER 1001
-EXPOSE 3000
+EXPOSE 8080

@@ -22,7 +22,7 @@ Guidelines and invariants for modifying this repository. See [README.md](./READM
 - Configure non-default health paths via `S2I_TEST_HEALTH_PATH_<app>` in `s2i-tests/<app>/test-config.mk` (default `/health`):
   - Spring Boot (`spring-boot-{maven,gradle}`): `/actuator/health` (`{"status":"UP"}`) on port `8080`.
   - Quarkus (`quarkus-{maven,gradle}`): `/q/health` (status `UP`) on port `8080`.
-  - Node.js (`nodejs-{npm,yarn,pnpm}`): dependency-free HTTP servers exposing `/health` (`{"status":"UP"}`) on port `3000`; commit lockfiles.
+  - Node.js (`nodejs-{npm,yarn,pnpm}`): dependency-free HTTP servers exposing `/health` (`{"status":"UP"}`) on port `8080`; commit lockfiles.
   - Go (`golang-{build,make}`): minimal `net/http` servers exposing `/healthz` (`{"status":"UP"}`) over HTTP on `8080` (`PORT`) and optional HTTPS on `8443` (`TLS_PORT`) when `KEYSTORE_P12` and `KEYSTORE_PASSWORD` (PKCS#12) are set.
   - .NET (`dotnet-aspnet`): minimal ASP.NET Core 10 app exposing `/health` (`{"status":"UP"}`) via `AddHealthChecks()`/`MapHealthChecks()` on port `8080` (`ASPNETCORE_HTTP_PORTS`), with xUnit tests.
   - Python (`python-flask`): minimal Python 3.14 Flask + Gunicorn app exposing `/health` (`{"status":"UP"}`) on port `8080` (`PORT`, `APP_MODULE=app:app`), with `unittest` tests.

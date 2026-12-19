@@ -71,7 +71,7 @@ $(JAVA_TESTS): test-%: build-java
 	$(call S2I_TEST,$*,8080,$(or $(S2I_TEST_HEALTH_PATH_$*),/health),mvn gradle javac)
 
 $(NODEJS_TESTS): test-%: build-nodejs
-	$(call S2I_TEST,$*,3000,$(or $(S2I_TEST_HEALTH_PATH_$*),/health),npm npx yarn pnpm corepack gcc g++ make)
+	$(call S2I_TEST,$*,8080,$(or $(S2I_TEST_HEALTH_PATH_$*),/health),npm npx yarn pnpm corepack gcc g++ make)
 
 $(GOLANG_TESTS): test-%: build-golang
 	$(call S2I_TEST,$*,8080,$(or $(S2I_TEST_HEALTH_PATH_$*),/health),go gofmt gcc g++ cc make git)
