@@ -54,7 +54,7 @@ Commands use `podman` if available and fall back to `docker`.
 | `make test` | Run all S2I end-to-end tests. |
 | `make test-java` / `make test-nodejs` / `make test-golang` | Test all examples for one language. |
 | `make test-<app>` | Test one example (e.g., `make test-spring-boot-maven`, `make test-nodejs-pnpm`, `make test-golang-make`). |
-| `make clean` | Remove generated test files and test images. |
+| `make clean` | Remove test images. |
 
 List all targets in the `Makefile`:
 

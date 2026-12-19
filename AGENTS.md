@@ -16,7 +16,7 @@ Guidelines and invariants for modifying this repository. See [README.md](./READM
 
 ## Test App Rules (`s2i-tests/`)
 
-- Keep examples minimal, isolated (sparse-checkout friendly), and buildable without external secrets.
+- Keep examples minimal, isolated (sparse-checkout friendly), and buildable without external secrets via their own two-stage `Dockerfile` (`localhost/<lang>-builder:dev` -> `localhost/<lang>-runtime:dev`).
 - Configure non-default health paths via `S2I_TEST_HEALTH_PATH_<app>` in `s2i-tests/<app>/test-config.mk` (default `/health`):
   - Spring Boot (`spring-boot-{maven,gradle}`): `/actuator/health` (`{"status":"UP"}`) on port `8080`.
   - Quarkus (`quarkus-{maven,gradle}`): `/q/health` (status `UP`) on port `8080`.
