@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DEPLOY_DIR="${DEPLOY_DIR:-/opt/app-root/src}"
+VENV_DIR="${VENV_DIR:-/opt/app-root/venv}"
+PORT="${PORT:-8080}"
+APP_MODULE="${APP_MODULE:-}"
+APP_FILE="${APP_FILE:-}"
+
+cd "${DEPLOY_DIR}"
+
+if [[ -n "${APP_MODULE}" ]]; then
+    if [[ -x "${VENV_DIR}/bin/gunicorn" ]]; then
+        echo "---> Starting Python WSGI application with gunicorn (${APP_MODULE})..."
+        # exec: gunicorn becomes PID 1 and receives SIGTERM/SIGINT directly
+        # Bind [::] (dual-stack IPv6 + IPv4 on Linux) so both localhost IPv4 and IPv6 clients connect
+        exec "${VENV_DIR}/bin/gunicorn" --bind "${APP_BIND:-[::]:${PORT}}" "${APP_MODULE}" "$@"
+    elif [[ -x "${VENV_DIR}/bin/uvicorn" ]]; then
+        echo "---> Starting Python ASGI application with uvicorn (${APP_MODULE})..."
+        exec "${VENV_DIR}/bin/uvicorn" "${APP_MODULE}" --host "${APP_HOST:-::}" --port "${PORT}" "$@"
+    else
+        echo "ERROR: APP_MODULE is set to '${APP_MODULE}', but neither gunicorn nor uvicorn is installed in ${VENV_DIR}" >&2
+        exit 1
+    fi
+fi
+
+ENTRY="${APP_FILE}"
+if [[ -z "${ENTRY}" ]]; then
+    for candidate in app.py main.py server.py wsgi.py; do
+        if [[ -f "${candidate}" ]]; then
+            ENTRY="${candidate}"
+            break
+        fi
+    done
+fi
+
+if [[ -z "${ENTRY}" || ! -f "${ENTRY}" ]]; then
+    echo "ERROR: No entry point found in ${DEPLOY_DIR} (set APP_MODULE or APP_FILE)" >&2
+    exit 1
+fi
+
+PYTHON_EXEC="${VENV_DIR}/bin/python"
+[[ -x "${PYTHON_EXEC}" ]] || PYTHON_EXEC="python3"
+
+echo "---> Starting Python application (${ENTRY})..."
+# exec: python becomes PID 1 and receives SIGTERM/SIGINT directly
+exec "${PYTHON_EXEC}" "${ENTRY}" "$@"

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cat <<EOF
+This is the python-runtime S2I image (Python 3.14 runtime only, no pip or compiler).
+It runs the app from /opt/app-root/src using /opt/app-root/venv:
+  - APP_MODULE set (e.g. app:app): starts with gunicorn or uvicorn on PORT (default 8080)
+  - otherwise: runs APP_FILE or auto-detects app.py / main.py / server.py / wsgi.py
+EOF

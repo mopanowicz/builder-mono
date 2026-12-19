@@ -3,6 +3,7 @@ JAVA_TEST_APPS   := spring-boot-maven spring-boot-gradle quarkus-maven quarkus-g
 NODEJS_TEST_APPS := nodejs-npm nodejs-yarn nodejs-pnpm
 GOLANG_TEST_APPS := golang-build golang-make
 DOTNET_TEST_APPS := dotnet-aspnet
+PYTHON_TEST_APPS := python-flask
 
 # Each test app may define S2I_TEST_HEALTH_PATH_<app> in this file.
 -include $(wildcard s2i-tests/*/test-config.mk)
@@ -11,11 +12,12 @@ JAVA_TESTS   := $(addprefix test-,$(JAVA_TEST_APPS))
 NODEJS_TESTS := $(addprefix test-,$(NODEJS_TEST_APPS))
 GOLANG_TESTS := $(addprefix test-,$(GOLANG_TEST_APPS))
 DOTNET_TESTS := $(addprefix test-,$(DOTNET_TEST_APPS))
+PYTHON_TESTS := $(addprefix test-,$(PYTHON_TEST_APPS))
 
-.PHONY: build build-base build-java build-nodejs build-golang build-dotnet test test-java test-nodejs test-golang test-dotnet clean $(JAVA_TESTS) $(NODEJS_TESTS) $(GOLANG_TESTS) $(DOTNET_TESTS)
+.PHONY: build build-base build-java build-nodejs build-golang build-dotnet build-python test test-java test-nodejs test-golang test-dotnet test-python clean $(JAVA_TESTS) $(NODEJS_TESTS) $(GOLANG_TESTS) $(DOTNET_TESTS) $(PYTHON_TESTS)
 .NOTPARALLEL:
 
-build: build-base build-java build-nodejs build-golang build-dotnet
+build: build-base build-java build-nodejs build-golang build-dotnet build-python
 
 build-base:
 	$(CONTAINER_ENGINE) build -t localhost/base-builder:dev -f s2i/base-builder/Dockerfile s2i/base-builder/
@@ -36,6 +38,10 @@ build-golang: build-base
 build-dotnet: build-base
 	$(CONTAINER_ENGINE) build -t localhost/dotnet-builder:dev -f s2i/dotnet-builder/Dockerfile s2i/dotnet-builder/
 	$(CONTAINER_ENGINE) build -t localhost/dotnet-runtime:dev -f s2i/dotnet-runtime/Dockerfile s2i/dotnet-runtime/
+
+build-python: build-base
+	$(CONTAINER_ENGINE) build -t localhost/python-builder:dev -f s2i/python-builder/Dockerfile s2i/python-builder/
+	$(CONTAINER_ENGINE) build -t localhost/python-runtime:dev -f s2i/python-runtime/Dockerfile s2i/python-runtime/
 
 # Multi-stage Dockerfile end-to-end test: builder -> runtime build, UID 1001, no build tools, HTTP healthcheck
 # $(1)=app  $(2)=port  $(3)=health path  $(4)=forbidden tools
@@ -73,6 +79,9 @@ $(GOLANG_TESTS): test-%: build-golang
 $(DOTNET_TESTS): test-%: build-dotnet
 	$(call S2I_TEST,$*,8080,$(or $(S2I_TEST_HEALTH_PATH_$*),/health),msbuild nuget csc gcc g++ cc make git)
 
+$(PYTHON_TESTS): test-%: build-python
+	$(call S2I_TEST,$*,8080,$(or $(S2I_TEST_HEALTH_PATH_$*),/health),pip pip3 pip3.14 gcc g++ cc make git)
+
 test-java: $(JAVA_TESTS)
 
 test-nodejs: $(NODEJS_TESTS)
@@ -81,7 +90,9 @@ test-golang: $(GOLANG_TESTS)
 
 test-dotnet: $(DOTNET_TESTS)
 
-test: test-java test-nodejs test-golang test-dotnet
+test-python: $(PYTHON_TESTS)
+
+test: test-java test-nodejs test-golang test-dotnet test-python
 
 clean:
-	-$(CONTAINER_ENGINE) rmi $(patsubst %,localhost/%-test:dev,$(JAVA_TEST_APPS) $(NODEJS_TEST_APPS) $(GOLANG_TEST_APPS) $(DOTNET_TEST_APPS)) 2>/dev/null || true
+	-$(CONTAINER_ENGINE) rmi $(patsubst %,localhost/%-test:dev,$(JAVA_TEST_APPS) $(NODEJS_TEST_APPS) $(GOLANG_TEST_APPS) $(DOTNET_TEST_APPS) $(PYTHON_TEST_APPS)) 2>/dev/null || true

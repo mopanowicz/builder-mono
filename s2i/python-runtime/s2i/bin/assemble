@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "ERROR: python-runtime does not build sources. Build with python-builder and copy /opt/app-root/venv and /opt/app-root/src into this image." >&2
+exit 1

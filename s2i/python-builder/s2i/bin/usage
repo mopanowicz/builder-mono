@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cat <<EOF
+This is the python-builder S2I image (Python 3.14).
+It creates a virtualenv at /opt/app-root/venv (without pip), installs dependencies from
+requirements.txt or pyproject.toml, and copies application sources into /opt/app-root/src.
+Set RUN_TESTS=true to run pytest (if installed) or unittest before copying artifacts.
+To use it, install S2I: https://github.com/openshift/source-to-image
+EOF

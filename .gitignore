@@ -5,6 +5,9 @@ dist/
 build/
 .gradle/
 obj/
+.venv/
+__pycache__/
+*.pyc
 
 # Generated S2I files
 Dockerfile.gen
