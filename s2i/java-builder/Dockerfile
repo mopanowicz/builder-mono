@@ -11,7 +11,7 @@ ENV PATH="/opt/maven/bin:/opt/gradle/bin:${JAVA_HOME}/bin:${PATH}"
 
 COPY --chown=1001:0 ./s2i/bin/ /usr/libexec/s2i
 
-RUN microdnf install -y \
+RUN microdnf install -y --nodocs --setopt=install_weak_deps=0 \
         java-${JAVA_VERSION}-openjdk-devel && \
     microdnf clean all && \
     mkdir -p /opt/maven && \

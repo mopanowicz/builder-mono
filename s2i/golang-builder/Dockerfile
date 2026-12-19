@@ -10,7 +10,7 @@ ENV GOPATH=/opt/app-root/go \
 
 COPY --chown=1001:0 ./s2i/bin/ /usr/libexec/s2i
 
-RUN microdnf install -y \
+RUN microdnf install -y --nodocs --setopt=install_weak_deps=0 \
         gcc \
         gcc-c++ \
         golang \

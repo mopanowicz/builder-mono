@@ -9,8 +9,8 @@ ENV HOME=/opt/app-root
 COPY ./s2i/bin/ /usr/libexec/s2i
 
 # ca-certificates: needed by Go binaries making outbound TLS connections
-RUN microdnf update -y && \
-    microdnf install -y ca-certificates && \
+RUN microdnf update -y --nodocs --setopt=install_weak_deps=0 && \
+    microdnf install -y --nodocs --setopt=install_weak_deps=0 ca-certificates && \
     microdnf clean all && \
     mkdir -p /opt/app-root/src && \
     chmod +x /usr/libexec/s2i/* && \

@@ -12,8 +12,8 @@ ENV PATH="${JAVA_HOME}/bin:${PATH}"
 
 COPY ./s2i/bin/ /usr/libexec/s2i
 
-RUN microdnf update -y && \
-    microdnf install -y \
+RUN microdnf update -y --nodocs --setopt=install_weak_deps=0 && \
+    microdnf install -y --nodocs --setopt=install_weak_deps=0 \
         ca-certificates \
         java-${JAVA_VERSION}-openjdk-headless && \
     microdnf clean all && \

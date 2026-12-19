@@ -11,7 +11,7 @@ COPY --chown=1001:0 ./s2i/bin/ /usr/libexec/s2i
 
 # python3/make/g++ are needed by node-gyp to compile native addons (builder only, never in runtime)
 # Node.js 24+ no longer bundles corepack; install and enable it to provide yarn/pnpm shims (honoring package.json "packageManager")
-RUN microdnf install -y \
+RUN microdnf install -y --nodocs --setopt=install_weak_deps=0 \
         gcc \
         gcc-c++ \
         make \

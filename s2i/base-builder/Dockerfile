@@ -6,8 +6,8 @@ LABEL io.k8s.description="Common S2I base builder image" \
 
 ENV HOME=/opt/app-root
 
-RUN microdnf update -y && \
-    microdnf install -y \
+RUN microdnf update -y --nodocs --setopt=install_weak_deps=0 && \
+    microdnf install -y --nodocs --setopt=install_weak_deps=0 \
         ca-certificates \
         curl \
         git \
